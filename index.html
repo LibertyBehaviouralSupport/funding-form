@@ -30,6 +30,12 @@
   input[type=text], input[type=date], input[type=tel] { width: 100%; max-width: 100%; min-width: 0; font: inherit; color: #353535; padding: 9px 10px; border: 1px solid #6B7280; border-radius: 5px; background: #fff; }
   input:focus, button:focus, input:focus-visible, button:focus-visible { outline: 3px solid #0D326D; outline-offset: 2px; }
   .invalid { border-color: #B42318 !important; background: #fff1f0 !important; box-shadow: 0 0 0 2px #B42318; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pair > div { min-width: 0; }
+  .radios { display: flex; gap: 20px; margin: 4px 0 8px; }
+  label.radio { display: inline-flex; align-items: center; gap: 6px; font-weight: 400; margin: 4px 0; }
+  label.radio input { width: 20px; height: 20px; margin: 0; }
+  #spentBox { margin-top: 4px; }
   .row { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 8px; align-items: end; margin: 0 0 8px; }
   .row > div { min-width: 0; }
   .row label { margin-top: 0; font-weight: 400; font-size: 14px; }
@@ -88,33 +94,49 @@
       </fieldset>
 
       <fieldset class="section" id="q2" data-section="q2">
-        <legend>2. <span class="req">*</span> Plan period dates and amounts</legend>
-        <p class="hint">Enter the start date, end date and amount for each plan period.</p>
-        <div id="rows"></div>
-        <button type="button" id="addRow">Add another plan period</button>
-        <div class="upload" data-key="planPeriods"></div>
+        <legend>2. <span class="req">*</span> Plan period dates</legend>
+        <div class="pair">
+          <div>
+            <label for="planStart">Start date <span class="req">*</span></label>
+            <input type="date" id="planStart" name="planStart" autocomplete="off" aria-required="true">
+          </div>
+          <div>
+            <label for="planEnd">End date <span class="req">*</span></label>
+            <input type="date" id="planEnd" name="planEnd" autocomplete="off" aria-required="true">
+          </div>
+        </div>
       </fieldset>
 
       <fieldset class="section" id="q3" data-section="q3">
-        <legend>3. <span class="req">*</span> Overall funding amount</legend>
+        <legend>3. <span class="req">*</span> Overall Approved PBS funding amount</legend>
         <label for="overallFunding">Amount ($) <span class="req">*</span></label>
         <input type="text" id="overallFunding" name="overallFunding" inputmode="decimal" autocomplete="off" aria-required="true">
-        <div class="upload" data-key="overallFunding"></div>
       </fieldset>
 
       <fieldset class="section" id="q4" data-section="q4">
-        <legend>4. <span class="req">*</span> Any spent or used funding</legend>
-        <label for="spentFunding">Amount spent or used ($) <span class="req">*</span></label>
-        <input type="text" id="spentFunding" name="spentFunding" autocomplete="off" aria-required="true">
-        <p class="hint">If nothing has been spent, enter $0.</p>
-        <div class="upload" data-key="spentFunding"></div>
+        <legend>4. <span class="req">*</span> Available funding? Has any spent or used funding?</legend>
+        <div class="radios" role="radiogroup" aria-required="true">
+          <label class="radio" for="fundingUsed-yes"><input type="radio" id="fundingUsed-yes" name="fundingUsed" value="Yes"> Yes</label>
+          <label class="radio" for="fundingUsed-no"><input type="radio" id="fundingUsed-no" name="fundingUsed" value="No"> No</label>
+        </div>
+        <div id="spentBox" hidden>
+          <label for="spentAmount"><span class="req">*</span> How much has been used?</label>
+          <p class="hint">Amount used ($)</p>
+          <input type="text" id="spentAmount" name="spentAmount" inputmode="decimal" autocomplete="off" aria-required="true">
+        </div>
       </fieldset>
 
       <fieldset class="section" id="q5" data-section="q5">
         <legend>5. <span class="req">*</span> Stated funding hours</legend>
-        <label for="statedHours">Hours <span class="req">*</span></label>
-        <input type="text" id="statedHours" name="statedHours" inputmode="decimal" autocomplete="off" aria-required="true">
-        <div class="upload" data-key="statedHours"></div>
+        <label for="specialistHours">Specialist Behaviour Support Hours <span class="req">*</span></label>
+        <input type="text" id="specialistHours" name="specialistHours" inputmode="decimal" autocomplete="off" aria-required="true">
+        <label for="managementHours">Behaviour Management and Training (hours) <span class="req">*</span></label>
+        <input type="text" id="managementHours" name="managementHours" inputmode="decimal" autocomplete="off" aria-required="true">
+      </fieldset>
+
+      <fieldset class="section" id="q6" data-section="q6">
+        <legend>6. Upload screenshots</legend>
+        <div class="upload" data-key="referral"></div>
       </fieldset>
 
       <div class="actions">
@@ -151,12 +173,14 @@ var LRF_MESSAGES = {
   email: 'Please enter a valid email address.',
   filesRequired: 'Please upload at least one screenshot from the NDIA portal or a copy of the new NDIS plan.',
   filesRenewal: 'Please upload no more than 2 files.',
+  filesReferral: 'Please upload no more than 4 files.',
   filesTotal: 'Your uploaded files are too large to send together. Please remove some files or upload smaller screenshots. The limit is 25 MB in total.'
 };
 
 var LRF_FILE_LIMITS = {
   maxBytes: 8 * 1024 * 1024,
   maxPerSection: 3,
+  maxReferralFiles: 4,
   maxTotalBytes: 25 * 1024 * 1024,
   mimeTypes: ['image/png', 'image/jpeg', 'image/webp', 'image/heic', 'application/pdf'],
   maxPlanRows: 6
@@ -255,48 +279,50 @@ function LRF_validateMoneyField(value, field) {
 function validateSubmission(payload) {
   payload = payload || {};
   var files = payload.files || {};
+  var n;
 
   // 1. NDIS number: always typed.
   var ndisRaw = LRF_str(payload.ndisNumber);
   if (LRF_isVague(ndisRaw)) return LRF_fail('vague', 'ndisNumber');
   if (!/^\d{9}$/.test(ndisRaw.replace(/\s/g, ''))) return LRF_fail('ndis', 'ndisNumber');
 
-  // 2. Plan periods.
-  var rows = Array.isArray(payload.planPeriods) ? payload.planPeriods : [];
-  if (rows.length > LRF_FILE_LIMITS.maxPlanRows) return LRF_fail('vague', 'planPeriods', LRF_FILE_LIMITS.maxPlanRows);
-  var completeRows = 0;
-  for (var i = 0; i < rows.length; i++) {
-    var row = rows[i] || {};
-    if (LRF_isBlank(row.start) && LRF_isBlank(row.end) && LRF_isBlank(row.amount)) continue;
-    var s = LRF_parseDate(row.start), e = LRF_parseDate(row.end);
-    if (s === null || e === null || e <= s) return LRF_fail('dates', 'planPeriods', i);
-    var n = parseMoney(row.amount);
-    if (n === null) return LRF_fail('vague', 'planPeriods', i);
-    if (n === 0) return LRF_fail('zero', 'planPeriods', i);
-    completeRows++;
-  }
-  if (completeRows === 0 && !LRF_hasFile(files, 'planPeriods')) {
-    return LRF_fail('vague', 'planPeriods', 0);
+  // 2. Plan period dates (one start, one end).
+  if (LRF_isBlank(payload.planStart) && LRF_isBlank(payload.planEnd)) return LRF_fail('vague', 'planStart');
+  var ps = LRF_parseDate(payload.planStart), pe = LRF_parseDate(payload.planEnd);
+  if (ps === null) return LRF_fail('dates', 'planStart');
+  if (pe === null) return LRF_fail('dates', 'planEnd');
+  if (pe <= ps) return LRF_fail('dates', 'planEnd');
+
+  // 3. Overall approved PBS funding.
+  var f = LRF_validateMoneyField(payload.overallFunding, 'overallFunding');
+  if (f) return f;
+
+  // 4. Available funding: has any been used?
+  var used = payload.fundingUsed;
+  if (used !== 'Yes' && used !== 'No') return LRF_fail('vague', 'fundingUsed');
+  if (used === 'Yes') {
+    n = parseMoney(payload.spentAmount);
+    if (n === null || n === 0) return LRF_fail('vague', 'spentAmount');
   }
 
-  // 3. Overall funding.
-  if (!(LRF_isBlank(payload.overallFunding) && LRF_hasFile(files, 'overallFunding'))) {
-    var f = LRF_validateMoneyField(payload.overallFunding, 'overallFunding');
-    if (f) return f;
-  }
+  // 5. Stated funding hours.
+  var sh = LRF_isBlank(payload.specialistHours) ? null : LRF_parseHours(payload.specialistHours);
+  if (sh === null) return LRF_fail('vague', 'specialistHours');
+  var mh = LRF_isBlank(payload.managementHours) ? null : LRF_parseHours(payload.managementHours);
+  if (mh === null) return LRF_fail('vague', 'managementHours');
+  if (sh === 0 && mh === 0) return LRF_fail('vague', 'specialistHours');
 
-  // 4. Spent funding: nil / none / $0 are real answers.
-  if (!(LRF_isBlank(payload.spentFunding) && LRF_hasFile(files, 'spentFunding'))) {
-    var sp = LRF_str(payload.spentFunding).trim().toLowerCase().replace(/[.!\s]+$/, '');
-    if (sp !== 'nil' && sp !== 'none' && parseMoney(payload.spentFunding) === null) {
-      return LRF_fail('vague', 'spentFunding');
+  // 6. Optional uploads (0 to 4 files).
+  var list = files.referral;
+  if (list !== undefined && list !== null) {
+    if (!Array.isArray(list)) return { ok: false, popup: 'files', field: 'files', message: 'Invalid files.' };
+    if (list.length > LRF_FILE_LIMITS.maxReferralFiles) {
+      return { ok: false, popup: 'files', field: 'files', message: LRF_MESSAGES.filesReferral };
     }
-  }
-
-  // 5. Stated hours.
-  if (!(LRF_isBlank(payload.statedHours) && LRF_hasFile(files, 'statedHours'))) {
-    var h = LRF_parseHours(payload.statedHours);
-    if (h === null || h <= 0) return LRF_fail('vague', 'statedHours');
+    for (var k = 0; k < list.length; k++) {
+      var problem = LRF_checkFile(list[k]);
+      if (problem) return { ok: false, popup: 'files', field: 'files', message: problem };
+    }
   }
 
   return { ok: true };
@@ -542,12 +568,12 @@ var LRF_DRAFTS = (function () {
   var API_URL = 'https://script.google.com/macros/s/AKfycbxfrdSKALuwZJayL_VPfhD5zF1tmkIrS91k7_keN91IvoKKdMWeR1xnjR5k0LKjKkvysQ/exec';
   var TOKEN = '';
   try { TOKEN = new URLSearchParams(window.location.search).get('t') || ''; } catch (e) { TOKEN = ''; }
-  var MAX_ROWS = 6, MAX_FILES = 3, MAX_BYTES = 8 * 1024 * 1024;
+  var MAX_FILES = LRF_FILE_LIMITS.maxReferralFiles, MAX_BYTES = 8 * 1024 * 1024;
   var TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/heic', 'application/pdf'];
   var EXT = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', heic: 'image/heic', pdf: 'application/pdf' };
-  var KEYS = ['planPeriods', 'overallFunding', 'spentFunding', 'statedHours'];
+  var KEYS = ['referral'];
   var UPLOAD_LABEL = 'Upload of screenshot from portal is preferred - this will allow us to process it faster';
-  var files = { planPeriods: [], overallFunding: [], spentFunding: [], statedHours: [] };
+  var files = { referral: [] };
   var pending = 0, submitting = false, lastFocus = null, afterClose = null;
 
   function A(m, a) { try { if (window.LRF_ANALYTICS) window.LRF_ANALYTICS[m](a); } catch (e) {} }
@@ -559,57 +585,6 @@ var LRF_DRAFTS = (function () {
     return e;
   }
 
-  /* ---- plan period rows ---- */
-  var rowsEl = $('rows');
-  function addRow() {
-    if (rowsEl.children.length >= MAX_ROWS) return;
-    var n = rowsEl.children.length;
-    var row = el('div', { 'class': 'row', role: 'group', 'aria-label': 'Plan period ' + (n + 1) });
-    var specs = [['start', 'Start date', 'date', ''], ['end', 'End date', 'date', ''], ['amount', 'Amount ($)', 'text', 'amt']];
-    specs.forEach(function (s) {
-      var d = el('div', s[3] ? { 'class': s[3] } : {});
-      var id = 'pp-' + s[0] + '-' + n;
-      d.appendChild(el('label', { 'for': id }, s[1] + (n === 0 ? ' *' : '')));
-      var inp = el('input', { type: s[2], id: id, 'data-f': s[0], autocomplete: 'off' });
-      if (s[0] === 'amount') inp.setAttribute('inputmode', 'decimal');
-      d.appendChild(inp);
-      row.appendChild(d);
-    });
-    var rm = el('div', { 'class': 'rm' });
-    var b = el('button', { type: 'button', 'aria-label': 'Remove plan period ' + (n + 1) }, 'Remove');
-    b.addEventListener('click', function () {
-      if (rowsEl.children.length <= 1) {
-        Array.prototype.forEach.call(row.querySelectorAll('input'), function (i) { i.value = ''; });
-        return;
-      }
-      rowsEl.removeChild(row);
-      renumber();
-      scheduleSave();
-    });
-    rm.appendChild(b);
-    row.appendChild(rm);
-    rowsEl.appendChild(row);
-    $('addRow').disabled = rowsEl.children.length >= MAX_ROWS;
-  }
-  function renumber() {
-    Array.prototype.forEach.call(rowsEl.children, function (row, n) {
-      row.setAttribute('aria-label', 'Plan period ' + (n + 1));
-      Array.prototype.forEach.call(row.querySelectorAll('input'), function (i) {
-        var f = i.getAttribute('data-f');
-        i.id = 'pp-' + f + '-' + n;
-        i.previousSibling.setAttribute('for', i.id);
-      });
-      row.querySelector('button').setAttribute('aria-label', 'Remove plan period ' + (n + 1));
-    });
-    $('addRow').disabled = rowsEl.children.length >= MAX_ROWS;
-  }
-  $('addRow').addEventListener('click', function () {
-    addRow();
-    scheduleSave();
-    var last = rowsEl.lastChild;
-    if (last) last.querySelector('input').focus();
-  });
-
   /* ---- uploads ---- */
   function setupUpload(box) {
     var key = box.getAttribute('data-key');
@@ -617,7 +592,7 @@ var LRF_DRAFTS = (function () {
     box.appendChild(el('label', { 'for': id, 'class': 'ulabel' }, UPLOAD_LABEL));
     var inp = el('input', { type: 'file', id: id, multiple: 'multiple', accept: '.png,.jpg,.jpeg,.webp,.heic,.pdf,image/png,image/jpeg,image/webp,image/heic,application/pdf' });
     box.appendChild(inp);
-    box.appendChild(el('p', { 'class': 'hint' }, 'PNG, JPEG, WebP, HEIC or PDF. Up to 3 files, 8 MB each.'));
+    box.appendChild(el('p', { 'class': 'hint' }, 'Up to 4 files. PNG, JPEG, WebP, HEIC or PDF, 8 MB each.'));
     box.appendChild(el('p', { 'class': 'ferr', id: 'ferr-' + key, role: 'alert' }));
     box.appendChild(el('ul', { 'class': 'files', id: 'flist-' + key }));
     inp.addEventListener('change', function () {
@@ -634,7 +609,7 @@ var LRF_DRAFTS = (function () {
         if (TYPES.indexOf(type) < 0) type = EXT[ext] || '';
         if (!type || TYPES.indexOf(type) < 0) { errs.push(f.name + ' is not an accepted file type.'); return; }
         if (f.size > MAX_BYTES) { errs.push(f.name + ' is larger than 8 MB.'); return; }
-        if (files[key].length + 0 >= MAX_FILES) { errs.push('Only ' + MAX_FILES + ' files are allowed here. ' + f.name + ' was not added.'); return; }
+        if (files[key].length + 0 >= MAX_FILES) { errs.push(LRF_MESSAGES.filesReferral); return; }
         var entry = { name: f.name, mimeType: type, base64: null, size: f.size, blob: f };
         files[key].push(entry);
         pending++;
@@ -675,7 +650,14 @@ var LRF_DRAFTS = (function () {
     });
   }
   Array.prototype.forEach.call(document.querySelectorAll('.upload'), setupUpload);
-  addRow();
+  /* ---- conditional amount used ---- */
+  function syncSpent() {
+    var yes = $('fundingUsed-yes').checked;
+    $('spentBox').hidden = !yes;
+    if (!yes) $('spentAmount').value = '';
+  }
+  $('fundingUsed-yes').addEventListener('change', syncSpent);
+  $('fundingUsed-no').addEventListener('change', syncSpent);
 
   /* ---- save and restore progress (IndexedDB on this device only; never sent anywhere) ---- */
   var D = window.LRF_DRAFTS, draftReady = false, draftDead = false, dirty = false, saveTimer = null;
@@ -683,7 +665,7 @@ var LRF_DRAFTS = (function () {
     saveTimer = null;
     if (!D || !draftReady || draftDead || !dirty || !TOKEN) return;
     try {
-      var rec = D.collect($('form'), rowsEl, files, KEYS);
+      var rec = D.collect($('form'), null, files, KEYS);
       rec.token = TOKEN;
       rec.savedAt = Date.now();
       dirty = false;
@@ -705,15 +687,6 @@ var LRF_DRAFTS = (function () {
     if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
     try { if (D && TOKEN) D.remove(TOKEN); } catch (e) {}
   }
-  function applyRows(rows) {
-    rows = rows.slice(0, MAX_ROWS);
-    while (rowsEl.children.length > rows.length && rowsEl.children.length > 1) rowsEl.removeChild(rowsEl.lastChild);
-    while (rowsEl.children.length < rows.length) addRow();
-    Array.prototype.forEach.call(rowsEl.children, function (row, n) {
-      Array.prototype.forEach.call(row.querySelectorAll('input'), function (i) { i.value = String((rows[n] || {})[i.getAttribute('data-f')] || ''); });
-    });
-    renumber();
-  }
   function startDrafts() {
     try {
       if (!D || !TOKEN) return;
@@ -722,7 +695,7 @@ var LRF_DRAFTS = (function () {
         try {
           if (rec && !D.isFresh(rec)) { D.remove(TOKEN); rec = null; }
           if (rec && !dirty && !draftDead) {
-            D.apply($('form'), rec, { setRows: applyRows, addFiles: addFiles }, KEYS);
+            D.apply($('form'), rec, { addFiles: addFiles }, KEYS);
             $('restoreNotice').hidden = false;
             dirty = false;
           }
@@ -795,19 +768,18 @@ var LRF_DRAFTS = (function () {
 
   /* ---- payload and failure focus ---- */
   function collect() {
-    var periods = [];
-    Array.prototype.forEach.call(rowsEl.children, function (row) {
-      var o = {};
-      Array.prototype.forEach.call(row.querySelectorAll('input'), function (i) { o[i.getAttribute('data-f')] = i.value; });
-      periods.push({ start: o.start || '', end: o.end || '', amount: o.amount || '' });
-    });
+    var radio = document.querySelector('input[name=fundingUsed]:checked');
+    var used = radio ? radio.value : '';
     var out = {
       token: TOKEN,
       ndisNumber: $('ndisNumber').value,
-      planPeriods: periods,
+      planStart: $('planStart').value,
+      planEnd: $('planEnd').value,
       overallFunding: $('overallFunding').value,
-      spentFunding: $('spentFunding').value,
-      statedHours: $('statedHours').value,
+      fundingUsed: used,
+      spentAmount: used === 'Yes' ? $('spentAmount').value : '',
+      specialistHours: $('specialistHours').value,
+      managementHours: $('managementHours').value,
       files: {}
     };
     KEYS.forEach(function (k) {
@@ -822,14 +794,8 @@ var LRF_DRAFTS = (function () {
     });
   }
   function targetFor(result) {
-    if (result.field === 'planPeriods') {
-      var row = rowsEl.children[result.rowIndex || 0] || rowsEl.children[0];
-      var s = row.querySelector('[data-f=start]'), e = row.querySelector('[data-f=end]'), a = row.querySelector('[data-f=amount]');
-      if (result.popup === 'dates') return (!s.value) ? s : e;
-      if (!s.value) return s;
-      if (!e.value) return e;
-      return a;
-    }
+    if (result.field === 'fundingUsed') return $('fundingUsed-yes');
+    if (result.field === 'files') return $('file-referral');
     return $(result.field);
   }
   function focusFailure(result) {
