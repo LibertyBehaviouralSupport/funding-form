@@ -57,6 +57,7 @@
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .two > div { min-width: 0; }
   .sub { margin-top: 12px; }
+  .sublegend { font-weight: 600; margin: 14px 0 2px; }
   input:disabled { background: #EEF0F3; color: #6B7280; }
   .site-footer { max-width: 720px; margin: 0 auto; padding: 8px 16px 24px; color: #555; font-size: 14px; text-align: center; }
   @media (max-width: 560px) {
@@ -85,24 +86,122 @@
 
   <div id="formArea" hidden>
     <p class="notice" id="restoreNotice" role="status" hidden>We've filled in the answers you entered earlier on this device. <button type="button" id="restoreDismiss">Dismiss</button></p>
-    <p>As a Provider, we cannot see any budgeting information in the PRODA Portal.</p>
+    <p>As a Provider, we cannot see any budgeting information in the NDIS Portal.</p>
     <p>The NDIA have indexed participants' plans for the increase in the hourly rate for behaviour support.</p>
-    <p>Please advise the amount of funding that is available for the auto extended plan for this participant.</p>
+    <p>Please advise whether the plan has auto-extended or if there is a new plan, and the funding details for this participant.</p>
     <p class="legend"><span class="req">*</span> = compulsory</p>
 
     <form id="form" novalidate>
       <fieldset class="section" id="q1" data-section="q1">
-        <legend>1. <span class="req">*</span> Specialist Behaviour Support Funding</legend>
-        <label for="specialistFunding">Amount ($) <span class="req">*</span></label>
-        <input type="text" id="specialistFunding" name="specialistFunding" inputmode="decimal" autocomplete="off" aria-required="true" aria-describedby="specialistFunding-cents">
-        <p class="hint" id="specialistFunding-cents">Please enter the full amount, including cents. Do not round up.</p>
+        <legend id="q1-legend">1. <span class="req">*</span> Has the plan auto-extended, or is there a new plan?</legend>
+        <div role="radiogroup" aria-labelledby="q1-legend" aria-required="true">
+          <label class="choice" for="ps-auto"><input type="radio" name="planStatus" id="ps-auto" value="Auto-extended"> Auto-extended</label>
+          <label class="choice" for="ps-new"><input type="radio" name="planStatus" id="ps-new" value="New plan"> New plan</label>
+        </div>
       </fieldset>
 
       <fieldset class="section" id="q2" data-section="q2">
-        <legend>2. <span class="req">*</span> Behaviour Management Funding</legend>
-        <label for="managementFunding">Amount ($) <span class="req">*</span></label>
-        <input type="text" id="managementFunding" name="managementFunding" inputmode="decimal" autocomplete="off" aria-required="true" aria-describedby="managementFunding-cents">
-        <p class="hint" id="managementFunding-cents">Please enter the full amount, including cents. Do not round up.</p>
+        <legend>2. <span class="req">*</span> Please advise the Plan Dates and Total Available Funding</legend>
+        <div class="two">
+          <div>
+            <label for="planStart">Plan start date <span class="req">*</span></label>
+            <input type="date" id="planStart" name="planStart" autocomplete="off" aria-required="true">
+          </div>
+          <div>
+            <label for="planEnd">Plan end date <span class="req">*</span></label>
+            <input type="date" id="planEnd" name="planEnd" autocomplete="off" aria-required="true">
+          </div>
+        </div>
+        <p class="sublegend" id="fundsBreakdown-label"><span class="req">*</span> Do you know the break down of funds per line item?</p>
+        <div role="radiogroup" aria-labelledby="fundsBreakdown-label" aria-required="true">
+          <label class="choice" for="fb-yes"><input type="radio" name="fundsBreakdown" id="fb-yes" value="Yes"> Yes</label>
+          <label class="choice" for="fb-no"><input type="radio" name="fundsBreakdown" id="fb-no" value="No"> No</label>
+        </div>
+        <div id="totalFundsBox" class="sub" hidden>
+          <label for="totalFunding">Total Available Funding ($) <span class="req">*</span></label>
+          <input type="text" id="totalFunding" name="totalFunding" inputmode="decimal" autocomplete="off" aria-required="true" aria-describedby="totalFunding-cents">
+          <p class="hint" id="totalFunding-cents">Please enter the full amount, including cents. Do not round up.</p>
+        </div>
+        <div id="fundsBox" class="sub" hidden>
+          <div class="two">
+            <div>
+              <label for="specialistFunding">Specialist Behaviour Support ($) <span class="req">*</span></label>
+              <input type="text" id="specialistFunding" name="specialistFunding" inputmode="decimal" autocomplete="off" aria-required="true" aria-describedby="specialistFunding-cents">
+              <p class="hint" id="specialistFunding-cents">Please enter the full amount, including cents. Do not round up.</p>
+            </div>
+            <div>
+              <label for="managementFunding">Behaviour Management ($) <span class="req">*</span></label>
+              <input type="text" id="managementFunding" name="managementFunding" inputmode="decimal" autocomplete="off" aria-required="true" aria-describedby="managementFunding-cents">
+              <p class="hint" id="managementFunding-cents">Please enter the full amount, including cents. Do not round up.</p>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="section" id="q3" data-section="q3">
+        <legend>3. <span class="req">*</span> What are the stated hours</legend>
+        <p class="sublegend" id="hoursBreakdown-label"><span class="req">*</span> Do you know the break down of hours per line item?</p>
+        <div role="radiogroup" aria-labelledby="hoursBreakdown-label" aria-required="true">
+          <label class="choice" for="hb-yes"><input type="radio" name="hoursBreakdown" id="hb-yes" value="Yes"> Yes</label>
+          <label class="choice" for="hb-no"><input type="radio" name="hoursBreakdown" id="hb-no" value="No"> No</label>
+        </div>
+        <div id="totalBox" class="sub" hidden>
+          <label for="totalHours">Total stated hours <span class="req">*</span></label>
+          <input type="text" id="totalHours" name="totalHours" inputmode="decimal" autocomplete="off" aria-required="true">
+        </div>
+        <div id="hoursBox" class="sub" hidden>
+          <div class="two">
+            <div>
+              <label for="specialistHours">Specialist behaviour intervention support (hours) <span class="req">*</span></label>
+              <input type="text" id="specialistHours" name="specialistHours" inputmode="decimal" autocomplete="off" aria-required="true">
+            </div>
+            <div>
+              <label for="managementHours">Behaviour support plan / behaviour management (hours) <span class="req">*</span></label>
+              <input type="text" id="managementHours" name="managementHours" inputmode="decimal" autocomplete="off" aria-required="true">
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="section" id="q4" data-section="q4">
+        <legend>4. <span class="req">*</span> How are the funds managed?</legend>
+        <label class="choice" for="fm-ndia"><input type="radio" name="fundManagement" id="fm-ndia" value="NDIA-managed"> NDIA-managed</label>
+        <label class="choice" for="fm-plan"><input type="radio" name="fundManagement" id="fm-plan" value="Plan-managed"> Plan-managed</label>
+        <label class="choice" for="fm-self"><input type="radio" name="fundManagement" id="fm-self" value="Self-managed"> Self-managed</label>
+        <div id="pmBox" class="sub" hidden>
+          <label for="planManagerEmail">Plan manager's email address <span class="req">*</span></label>
+          <input type="email" id="planManagerEmail" name="planManagerEmail" inputmode="email" autocomplete="off" aria-required="true">
+        </div>
+      </fieldset>
+
+      <fieldset class="section" id="q5" data-section="q5">
+        <legend>5. <span class="req">*</span> Who signs the Service Agreement?</legend>
+        <label class="choice" for="st-participant"><input type="radio" name="signerType" id="st-participant" value="Participant"> Participant</label>
+        <label class="choice" for="st-nominee"><input type="radio" name="signerType" id="st-nominee" value="Plan Nominee"> Plan Nominee</label>
+        <label class="choice" for="st-guardian"><input type="radio" name="signerType" id="st-guardian" value="Guardian"> Guardian</label>
+      </fieldset>
+
+      <fieldset class="section" id="q6" data-section="q6">
+        <legend>6. <span class="req">*</span> How do we get the Service Agreement signed?</legend>
+        <label class="choice" for="sm-participant"><input type="checkbox" name="signMethods" id="sm-participant" value="Email to Participant"> Email to Participant</label>
+        <label class="choice" for="sm-nominee"><input type="checkbox" name="signMethods" id="sm-nominee" value="Email to the Plan Nominee"> Email to the Plan Nominee</label>
+        <label class="choice" for="sm-deed"><input type="checkbox" name="signMethods" id="sm-deed" value="Email a DEED to the Guardian"> Email a DEED to the Guardian</label>
+      </fieldset>
+
+      <fieldset class="section" id="q7" data-section="q7">
+        <legend>7. <span class="req">*</span> Enter the contact details for the person that signs the Service Agreement.</legend>
+        <label for="signerName">Name <span class="req">*</span></label>
+        <input type="text" id="signerName" name="signerName" autocomplete="off" aria-required="true">
+        <label for="signerEmail">Email address <span class="req">*</span></label>
+        <input type="email" id="signerEmail" name="signerEmail" inputmode="email" autocomplete="off" aria-required="true">
+        <label for="signerPhone">Phone number (optional)</label>
+        <input type="tel" id="signerPhone" name="signerPhone" inputmode="tel" autocomplete="off">
+      </fieldset>
+
+      <fieldset class="section" id="q8" data-section="q8">
+        <legend>8. Please upload a screenshot from the NDIA portal or a copy of the plan (optional)</legend>
+        <p class="hint" id="file-hint">Optional. Up to 2 files. PNG, JPEG, WebP, HEIC or PDF, 8 MB each.</p>
+        <div class="upload" style="border-top:0;margin-top:0;padding-top:0"></div>
       </fieldset>
 
       <p>Once we have this information, funding will be loaded in our system and services can continue.</p>
@@ -336,7 +435,24 @@ function validateRenewal(payload) {
   payload = payload || {};
   var files = payload.files || {};
 
-  // 1. Funding periods.
+  // 1. Plan dates, then the funds breakdown question: Yes asks for the two line items, No for the total.
+  if (LRF_isBlank(payload.planStart) && LRF_isBlank(payload.planEnd)) return LRF_fail('vague', 'planStart');
+  var ps = LRF_parseDate(payload.planStart), pe = LRF_parseDate(payload.planEnd);
+  if (ps === null) return LRF_fail('dates', 'planStart');
+  if (pe === null) return LRF_fail('dates', 'planEnd');
+  if (pe <= ps) return LRF_fail('dates', 'planEnd');
+  if (payload.fundsBreakdown !== 'Yes' && payload.fundsBreakdown !== 'No') return LRF_fail('vague', 'fundsBreakdown');
+  if (payload.fundsBreakdown === 'Yes') {
+    var sf = LRF_validateMoneyField(payload.specialistFunding, 'specialistFunding');
+    if (sf) return sf;
+    var mf = LRF_validateMoneyField(payload.managementFunding, 'managementFunding');
+    if (mf) return mf;
+  } else {
+    var tf = LRF_validateMoneyField(payload.totalFunding, 'totalFunding');
+    if (tf) return tf;
+  }
+
+  // 2. Funding periods.
   var rows = Array.isArray(payload.fundingPeriods) ? payload.fundingPeriods : [];
   if (rows.length > LRF_RENEWAL_LIMITS.maxPeriodRows) return LRF_fail('vague', 'fundingPeriods', LRF_RENEWAL_LIMITS.maxPeriodRows);
   var complete = 0;
@@ -352,14 +468,20 @@ function validateRenewal(payload) {
   }
   if (complete === 0) return LRF_fail('vague', 'fundingPeriods', 0);
 
-  // 2. Hours.
-  var sh = LRF_isBlank(payload.specialistHours) ? null : LRF_parseHours(payload.specialistHours);
-  if (sh === null) return LRF_fail('vague', 'specialistHours');
-  var mh = LRF_isBlank(payload.managementHours) ? null : LRF_parseHours(payload.managementHours);
-  if (mh === null) return LRF_fail('vague', 'managementHours');
-  if (sh === 0 && mh === 0) return LRF_fail('vague', 'specialistHours');
+  // 3. Stated hours: the breakdown question comes first. Yes asks for the two line items, No for the total.
+  if (payload.hoursBreakdown !== 'Yes' && payload.hoursBreakdown !== 'No') return LRF_fail('vague', 'hoursBreakdown');
+  if (payload.hoursBreakdown === 'Yes') {
+    var sh = LRF_isBlank(payload.specialistHours) ? null : LRF_parseHours(payload.specialistHours);
+    if (sh === null) return LRF_fail('vague', 'specialistHours');
+    var mh = LRF_isBlank(payload.managementHours) ? null : LRF_parseHours(payload.managementHours);
+    if (mh === null) return LRF_fail('vague', 'managementHours');
+    if (sh === 0 && mh === 0) return LRF_fail('vague', 'specialistHours');
+  } else {
+    var th = LRF_isBlank(payload.totalHours) ? null : LRF_parseHours(payload.totalHours);
+    if (th === null || th === 0) return LRF_fail('vague', 'totalHours');
+  }
 
-  // 3. Fund management.
+  // 4. Fund management.
   var fm = payload.fundManagement;
   if (fm !== 'NDIA-managed' && fm !== 'Plan-managed' && fm !== 'Self-managed') return LRF_fail('vague', 'fundManagement');
   if (fm === 'Plan-managed') {
@@ -367,11 +489,11 @@ function validateRenewal(payload) {
     if (!LRF_validEmail(payload.planManagerEmail)) return LRF_fail('email', 'planManagerEmail');
   }
 
-  // 4-6. Who signs, how, and contact details.
+  // 5-7. Who signs, how, and contact details.
   var sg = LRF_validateSigner(payload);
   if (sg) return sg;
 
-  // Files (compulsory, 1 to 2).
+  // 8. Files (compulsory, 1 to 2).
   var list = files.renewal;
   if (!Array.isArray(list) || list.length === 0) return LRF_fail('filesRequired', 'files');
   {
@@ -386,13 +508,69 @@ function validateRenewal(payload) {
   return { ok: true };
 }
 
-// Auto extension funding form. Same result shape as validateSubmission. No uploads.
+// Auto extension funding form (v2). Same result shape as validateSubmission. Like Renewal without the funding
+// periods table, plus a first question; the upload is optional (0 to 2 files).
 function validateAutoExt(payload) {
   payload = payload || {};
-  var a = LRF_validateMoneyField(payload.specialistFunding, 'specialistFunding');
-  if (a) return a;
-  var b = LRF_validateMoneyField(payload.managementFunding, 'managementFunding');
-  if (b) return b;
+  var files = payload.files || {};
+
+  // 1. Has the plan auto-extended, or is there a new plan?
+  if (payload.planStatus !== 'Auto-extended' && payload.planStatus !== 'New plan') return LRF_fail('vague', 'planStatus');
+
+  // 2. Plan dates and funds (as Renewal question 1).
+  if (LRF_isBlank(payload.planStart) && LRF_isBlank(payload.planEnd)) return LRF_fail('vague', 'planStart');
+  var ps = LRF_parseDate(payload.planStart), pe = LRF_parseDate(payload.planEnd);
+  if (ps === null) return LRF_fail('dates', 'planStart');
+  if (pe === null) return LRF_fail('dates', 'planEnd');
+  if (pe <= ps) return LRF_fail('dates', 'planEnd');
+  if (payload.fundsBreakdown !== 'Yes' && payload.fundsBreakdown !== 'No') return LRF_fail('vague', 'fundsBreakdown');
+  if (payload.fundsBreakdown === 'Yes') {
+    var sf = LRF_validateMoneyField(payload.specialistFunding, 'specialistFunding');
+    if (sf) return sf;
+    var mf = LRF_validateMoneyField(payload.managementFunding, 'managementFunding');
+    if (mf) return mf;
+  } else {
+    var tf = LRF_validateMoneyField(payload.totalFunding, 'totalFunding');
+    if (tf) return tf;
+  }
+
+  // 3. Stated hours (as Renewal question 3).
+  if (payload.hoursBreakdown !== 'Yes' && payload.hoursBreakdown !== 'No') return LRF_fail('vague', 'hoursBreakdown');
+  if (payload.hoursBreakdown === 'Yes') {
+    var sh = LRF_isBlank(payload.specialistHours) ? null : LRF_parseHours(payload.specialistHours);
+    if (sh === null) return LRF_fail('vague', 'specialistHours');
+    var mh = LRF_isBlank(payload.managementHours) ? null : LRF_parseHours(payload.managementHours);
+    if (mh === null) return LRF_fail('vague', 'managementHours');
+    if (sh === 0 && mh === 0) return LRF_fail('vague', 'specialistHours');
+  } else {
+    var th = LRF_isBlank(payload.totalHours) ? null : LRF_parseHours(payload.totalHours);
+    if (th === null || th === 0) return LRF_fail('vague', 'totalHours');
+  }
+
+  // 4. Fund management.
+  var fm = payload.fundManagement;
+  if (fm !== 'NDIA-managed' && fm !== 'Plan-managed' && fm !== 'Self-managed') return LRF_fail('vague', 'fundManagement');
+  if (fm === 'Plan-managed') {
+    if (LRF_isVague(payload.planManagerEmail)) return LRF_fail('vague', 'planManagerEmail');
+    if (!LRF_validEmail(payload.planManagerEmail)) return LRF_fail('email', 'planManagerEmail');
+  }
+
+  // 5-7. Who signs, how, and contact details.
+  var sg = LRF_validateSigner(payload);
+  if (sg) return sg;
+
+  // 8. Optional upload (0 to 2 files).
+  var list = files.autoext;
+  if (list !== undefined && list !== null) {
+    if (!Array.isArray(list)) return { ok: false, popup: 'files', field: 'files', message: 'Invalid files.' };
+    if (list.length > LRF_RENEWAL_LIMITS.maxFiles) {
+      return { ok: false, popup: 'files', field: 'files', message: LRF_MESSAGES.filesRenewal };
+    }
+    for (var k = 0; k < list.length; k++) {
+      var problem = LRF_checkFile(list[k]);
+      if (problem) return { ok: false, popup: 'files', field: 'files', message: problem };
+    }
+  }
   return { ok: true };
 }
 
@@ -562,10 +740,86 @@ var LRF_DRAFTS = (function () {
   var API_URL = 'https://script.google.com/macros/s/AKfycbxfrdSKALuwZJayL_VPfhD5zF1tmkIrS91k7_keN91IvoKKdMWeR1xnjR5k0LKjKkvysQ/exec';
   var TOKEN = '';
   try { TOKEN = new URLSearchParams(window.location.search).get('t') || ''; } catch (e) { TOKEN = ''; }
-  var submitting = false, lastFocus = null, afterClose = null;
+  var MAX_FILES = LRF_RENEWAL_LIMITS.maxFiles, MAX_BYTES = 8 * 1024 * 1024;
+  var TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/heic', 'application/pdf'];
+  var EXT = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', heic: 'image/heic', pdf: 'application/pdf' };
+  var KEY = 'autoext';
+  var KEYS = ['autoext'];
+  var files = { autoext: [] };
+  var pending = 0, submitting = false, lastFocus = null, afterClose = null;
 
   function A(m, a) { try { if (window.LRF_ANALYTICS) window.LRF_ANALYTICS[m](a); } catch (e) {} }
   function $(id) { return document.getElementById(id); }
+  function el(tag, attrs, text) {
+    var e = document.createElement(tag);
+    for (var k in (attrs || {})) { if (Object.prototype.hasOwnProperty.call(attrs, k)) e.setAttribute(k, attrs[k]); }
+    if (text) e.textContent = text;
+    return e;
+  }
+
+  /* ---- uploads ---- */
+  function setupUpload(box) {
+    var key = box.getAttribute('data-key');
+    var id = 'file-' + key;
+    var inp = el('input', { type: 'file', id: id, multiple: 'multiple', 'aria-describedby': 'file-hint', accept: '.png,.jpg,.jpeg,.webp,.heic,.pdf,image/png,image/jpeg,image/webp,image/heic,application/pdf' });
+    box.appendChild(inp);
+    box.appendChild(el('p', { 'class': 'ferr', id: 'ferr-' + key, role: 'alert' }));
+    box.appendChild(el('ul', { 'class': 'files', id: 'flist-' + key }));
+    inp.addEventListener('change', function () {
+      var chosen = Array.prototype.slice.call(inp.files || []);
+      inp.value = '';
+      addFiles(key, chosen);
+    });
+  }
+  function addFiles(key, chosen) {
+      var errs = [];
+      chosen.forEach(function (f) {
+        var type = f.type;
+        var ext = (f.name.split('.').pop() || '').toLowerCase();
+        if (TYPES.indexOf(type) < 0) type = EXT[ext] || '';
+        if (!type || TYPES.indexOf(type) < 0) { errs.push(f.name + ' is not an accepted file type.'); return; }
+        if (f.size > MAX_BYTES) { errs.push(f.name + ' is larger than 8 MB.'); return; }
+        if (files[key].length + 0 >= MAX_FILES) { errs.push(LRF_MESSAGES.filesRenewal || 'Please upload no more than 2 files.'); return; }
+        var entry = { name: f.name, mimeType: type, base64: null, size: f.size, blob: f };
+        files[key].push(entry);
+        pending++;
+        var r = new FileReader();
+        r.onload = function () {
+          var s = String(r.result);
+          entry.base64 = s.slice(s.indexOf(',') + 1);
+          pending--;
+        };
+        r.onerror = function () {
+          pending--;
+          var i = files[key].indexOf(entry);
+          if (i >= 0) files[key].splice(i, 1);
+          renderFiles(key);
+          $('ferr-' + key).textContent = f.name + ' could not be read. Please try again.';
+        };
+        r.readAsDataURL(f);
+      });
+      $('ferr-' + key).textContent = errs.filter(function (x, i) { return errs.indexOf(x) === i; }).join(' ');
+      renderFiles(key);
+      scheduleSave();
+  }
+  function renderFiles(key) {
+    var ul = $('flist-' + key);
+    ul.textContent = '';
+    files[key].forEach(function (f) {
+      var li = el('li');
+      li.appendChild(el('span', {}, f.name));
+      var b = el('button', { type: 'button', 'aria-label': 'Remove file ' + f.name }, 'Remove');
+      b.addEventListener('click', function () {
+        files[key].splice(files[key].indexOf(f), 1);
+        renderFiles(key);
+        scheduleSave();
+        $('file-' + key).focus();
+      });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.upload'), function (b) { b.setAttribute('data-key', KEY); setupUpload(b); });
 
   /* ---- save and restore progress (IndexedDB on this device only; never sent anywhere) ---- */
   var D = window.LRF_DRAFTS, draftReady = false, draftDead = false, dirty = false, saveTimer = null;
@@ -573,7 +827,7 @@ var LRF_DRAFTS = (function () {
     saveTimer = null;
     if (!D || !draftReady || draftDead || !dirty || !TOKEN) return;
     try {
-      var rec = D.collect($('form'), null, {}, []);
+      var rec = D.collect($('form'), null, files, KEYS);
       rec.token = TOKEN;
       rec.savedAt = Date.now();
       dirty = false;
@@ -603,7 +857,7 @@ var LRF_DRAFTS = (function () {
         try {
           if (rec && !D.isFresh(rec)) { D.remove(TOKEN); rec = null; }
           if (rec && !dirty && !draftDead) {
-            D.apply($('form'), rec, {}, []);
+            D.apply($('form'), rec, { addFiles: addFiles }, KEYS);
             $('restoreNotice').hidden = false;
             dirty = false;
           }
@@ -674,22 +928,85 @@ var LRF_DRAFTS = (function () {
   });
 
   /* ---- payload and failure focus ---- */
+  function val(id) { return $(id).value; }
   function collect() {
+    var ps = document.querySelector('input[name=planStatus]:checked');
+    var fm = document.querySelector('input[name=fundManagement]:checked');
+    var signerType = document.querySelector('input[name=signerType]:checked');
+    var fb = document.querySelector('input[name=fundsBreakdown]:checked');
+    var hb = document.querySelector('input[name=hoursBreakdown]:checked');
+    var fbYes = !!fb && fb.value === 'Yes', fbNo = !!fb && fb.value === 'No', hbYes = !!hb && hb.value === 'Yes', hbNo = !!hb && hb.value === 'No';
     return {
       token: TOKEN,
       formType: 'autoext',
-      specialistFunding: $('specialistFunding').value,
-      managementFunding: $('managementFunding').value
+      planStatus: ps ? ps.value : '',
+      planStart: val('planStart'),
+      planEnd: val('planEnd'),
+      totalFunding: fbNo ? val('totalFunding') : '',
+      fundsBreakdown: fb ? fb.value : '',
+      specialistFunding: fbYes ? val('specialistFunding') : '',
+      managementFunding: fbYes ? val('managementFunding') : '',
+      totalHours: hbNo ? val('totalHours') : '',
+      hoursBreakdown: hb ? hb.value : '',
+      specialistHours: hbYes ? val('specialistHours') : '',
+      managementHours: hbYes ? val('managementHours') : '',
+      fundManagement: fm ? fm.value : '',
+      planManagerEmail: fm && fm.value === 'Plan-managed' ? val('planManagerEmail') : '',
+      signerType: signerType ? signerType.value : '',
+      signMethods: Array.prototype.map.call(document.querySelectorAll('input[name=signMethods]:checked'), function (c) { return c.value; }),
+      signerName: $('signerName').value,
+      signerEmail: $('signerEmail').value,
+      signerPhone: $('signerPhone').value,
+      files: { autoext: files[KEY].map(function (f) { return { name: f.name, mimeType: f.mimeType, base64: f.base64 }; }) }
     };
   }
+  /* fund management: show plan manager email only when Plan-managed */
+  function syncFM() {
+    var fm = document.querySelector('input[name=fundManagement]:checked');
+    $('pmBox').hidden = !(fm && fm.value === 'Plan-managed');
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('input[name=fundManagement]'), function (r) { r.addEventListener('change', syncFM); });
+  /* breakdown questions: show the two boxes only on Yes (cleared and not validated on No) */
+  function syncBreakdown(name, boxId, ids) {
+    var r = document.querySelector('input[name=' + name + ']:checked');
+    var yes = !!r && r.value === 'Yes';
+    $(boxId).hidden = !yes;
+    if (!yes) ids.forEach(function (i) { $(i).value = ''; });
+  }
+  function syncFunds() {
+    syncBreakdown('fundsBreakdown', 'fundsBox', ['specialistFunding', 'managementFunding']);
+    var r = document.querySelector('input[name=fundsBreakdown]:checked');
+    var no = !!r && r.value === 'No';
+    $('totalFundsBox').hidden = !no;
+    if (!no) $('totalFunding').value = '';
+  }
+  function syncHours() {
+    syncBreakdown('hoursBreakdown', 'hoursBox', ['specialistHours', 'managementHours']);
+    var r = document.querySelector('input[name=hoursBreakdown]:checked');
+    var no = !!r && r.value === 'No';
+    $('totalBox').hidden = !no;
+    if (!no) $('totalHours').value = '';
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('input[name=fundsBreakdown]'), function (r) { r.addEventListener('change', syncFunds); });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name=hoursBreakdown]'), function (r) { r.addEventListener('change', syncHours); });
   function clearInvalid() {
     Array.prototype.forEach.call(document.querySelectorAll('.invalid'), function (n) {
       n.classList.remove('invalid');
       n.removeAttribute('aria-invalid');
     });
   }
+  function targetFor(result) {
+    if (result.field === 'planStatus') return $('ps-auto');
+    if (result.field === 'fundsBreakdown') return $('fb-yes');
+    if (result.field === 'hoursBreakdown') return $('hb-yes');
+    if (result.field === 'fundManagement') return $('fm-ndia');
+    if (result.field === 'signerType') return $('st-participant');
+    if (result.field === 'signMethods') return $('sm-participant');
+    if (result.field === 'files' || result.field === 'autoext') return $('file-' + KEY);
+    return $(result.field);
+  }
   function focusFailure(result) {
-    var t = $(result.field);
+    var t = targetFor(result);
     if (!t) return;
     t.classList.add('invalid');
     t.setAttribute('aria-invalid', 'true');
@@ -709,6 +1026,14 @@ var LRF_DRAFTS = (function () {
     ev.preventDefault();
     if (submitting) return;
     clearInvalid();
+    if (pending > 0) {
+      showModal('Your files are still being prepared. Please try again in a moment.');
+      return;
+    }
+    var total = 0;
+    files[KEY].forEach(function (f) { total += f.size; });
+    var totalErr = LRF_checkTotalSize(total);
+    if (totalErr) { showModal(totalErr); return; }
     var payload = collect();
     var result = validateAutoExt(payload);
     if (!result.ok) {
