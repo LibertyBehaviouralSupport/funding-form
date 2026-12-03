@@ -27,14 +27,16 @@
   .req { color: #B42318; }
   label { display: block; font-weight: 600; margin: 8px 0 4px; }
   .hint { font-size: 14px; color: #555; margin: 2px 0 6px; }
-  input[type=text], input[type=date], input[type=tel] { width: 100%; max-width: 100%; min-width: 0; font: inherit; color: #353535; padding: 9px 10px; border: 1px solid #6B7280; border-radius: 5px; background: #fff; }
-  input:focus, button:focus, input:focus-visible, button:focus-visible { outline: 3px solid #0D326D; outline-offset: 2px; }
+  input[type=text], input[type=date], input[type=tel], input[type=email], textarea { width: 100%; max-width: 100%; min-width: 0; font: inherit; color: #353535; padding: 9px 10px; border: 1px solid #6B7280; border-radius: 5px; background: #fff; }
+  textarea:focus, input:focus, button:focus, input:focus-visible, button:focus-visible { outline: 3px solid #0D326D; outline-offset: 2px; }
   .invalid { border-color: #B42318 !important; background: #fff1f0 !important; box-shadow: 0 0 0 2px #B42318; }
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .pair > div { min-width: 0; }
   .radios { display: flex; gap: 20px; margin: 4px 0 8px; }
   label.radio { display: inline-flex; align-items: center; gap: 6px; font-weight: 400; margin: 4px 0; }
   label.radio input { width: 20px; height: 20px; margin: 0; }
+  .choice { display: flex; align-items: center; gap: 10px; font-weight: 400; margin: 6px 0; }
+  .choice input { width: 22px; height: 22px; margin: 0; flex: none; }
   #spentBox { margin-top: 4px; }
   .row { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 8px; align-items: end; margin: 0 0 8px; }
   .row > div { min-width: 0; }
@@ -110,7 +112,11 @@
       <fieldset class="section" id="q3" data-section="q3">
         <legend>3. <span class="req">*</span> Overall Approved PBS funding amount</legend>
         <label for="overallFunding">Amount ($) <span class="req">*</span></label>
-        <input type="text" id="overallFunding" name="overallFunding" inputmode="decimal" autocomplete="off" aria-required="true">
+        <input type="text" id="overallFunding" name="overallFunding" inputmode="decimal" autocomplete="off" aria-required="true" aria-describedby="overallFunding-cents">
+        <p class="hint" id="overallFunding-cents">Please enter the full amount, including cents. Do not round up.</p>
+        <label for="paymentPeriods">Payment periods (optional)</label>
+        <p class="hint" id="paymentPeriods-hint">Add the payment periods if there are any, e.g. monthly or quarterly amounts and dates.</p>
+        <textarea id="paymentPeriods" name="paymentPeriods" rows="3" maxlength="1000" autocomplete="off" aria-describedby="paymentPeriods-hint"></textarea>
       </fieldset>
 
       <fieldset class="section" id="q4" data-section="q4">
@@ -122,7 +128,8 @@
         <div id="spentBox" hidden>
           <label for="spentAmount"><span class="req">*</span> How much has been used?</label>
           <p class="hint">Amount used ($)</p>
-          <input type="text" id="spentAmount" name="spentAmount" inputmode="decimal" autocomplete="off" aria-required="true">
+          <input type="text" id="spentAmount" name="spentAmount" inputmode="decimal" autocomplete="off" aria-required="true" aria-describedby="spentAmount-cents">
+          <p class="hint" id="spentAmount-cents">Please enter the full amount, including cents. Do not round up.</p>
         </div>
       </fieldset>
 
@@ -135,7 +142,31 @@
       </fieldset>
 
       <fieldset class="section" id="q6" data-section="q6">
-        <legend>6. Upload screenshots</legend>
+        <legend>6. <span class="req">*</span> Who signs the Service Agreement?</legend>
+        <label class="choice" for="st-nominee"><input type="radio" name="signerType" id="st-nominee" value="Plan Nominee"> Plan Nominee</label>
+        <label class="choice" for="st-participant"><input type="radio" name="signerType" id="st-participant" value="Participant"> Participant</label>
+        <label class="choice" for="st-guardian"><input type="radio" name="signerType" id="st-guardian" value="Guardian"> Guardian</label>
+      </fieldset>
+
+      <fieldset class="section" id="q7" data-section="q7">
+        <legend>7. <span class="req">*</span> How do we get the Service Agreement signed?</legend>
+        <label class="choice" for="sm-participant"><input type="checkbox" name="signMethods" id="sm-participant" value="Email to Participant"> Email to Participant</label>
+        <label class="choice" for="sm-nominee"><input type="checkbox" name="signMethods" id="sm-nominee" value="Email to the Plan Nominee"> Email to the Plan Nominee</label>
+        <label class="choice" for="sm-deed"><input type="checkbox" name="signMethods" id="sm-deed" value="Email a DEED to the Guardian"> Email a DEED to the Guardian</label>
+      </fieldset>
+
+      <fieldset class="section" id="q8" data-section="q8">
+        <legend>8. <span class="req">*</span> Enter the contact details for the person that signs the Service Agreement.</legend>
+        <label for="signerName">Name <span class="req">*</span></label>
+        <input type="text" id="signerName" name="signerName" autocomplete="off" aria-required="true">
+        <label for="signerEmail">Email address <span class="req">*</span></label>
+        <input type="email" id="signerEmail" name="signerEmail" inputmode="email" autocomplete="off" aria-required="true">
+        <label for="signerPhone">Phone number (optional)</label>
+        <input type="tel" id="signerPhone" name="signerPhone" inputmode="tel" autocomplete="off">
+      </fieldset>
+
+      <fieldset class="section" id="q9" data-section="q9">
+        <legend>9. Upload screenshots</legend>
         <div class="upload" data-key="referral"></div>
       </fieldset>
 
@@ -276,6 +307,32 @@ function LRF_validateMoneyField(value, field) {
   return null;
 }
 
+var LRF_SIGNER_TYPES = ['Plan Nominee', 'Participant', 'Guardian'];
+var LRF_SIGN_METHODS = ['Email to Participant', 'Email to the Plan Nominee', 'Email a DEED to the Guardian'];
+
+// Shared signer questions (Referral and Renewal). Returns a failure object or null.
+function LRF_validateSigner(payload) {
+  payload = payload || {};
+  if (LRF_SIGNER_TYPES.indexOf(payload.signerType) === -1) return LRF_fail('vague', 'signerType');
+  var m = payload.signMethods;
+  var any = false;
+  if (Array.isArray(m)) {
+    for (var i = 0; i < m.length; i++) {
+      if (LRF_SIGN_METHODS.indexOf(m[i]) !== -1) any = true;
+      else return LRF_fail('vague', 'signMethods');
+    }
+  }
+  if (!any) return LRF_fail('vague', 'signMethods');
+  if (LRF_isVague(payload.signerName)) return LRF_fail('vague', 'signerName');
+  if (LRF_isVague(payload.signerEmail)) return LRF_fail('vague', 'signerEmail');
+  if (!LRF_validEmail(payload.signerEmail)) return LRF_fail('email', 'signerEmail');
+  if (!LRF_isBlank(payload.signerPhone)) {
+    var digits = LRF_str(payload.signerPhone).replace(/[\s+()\-]/g, '');
+    if (!/^\d{8,15}$/.test(digits)) return LRF_fail('vague', 'signerPhone');
+  }
+  return null;
+}
+
 function validateSubmission(payload) {
   payload = payload || {};
   var files = payload.files || {};
@@ -312,7 +369,11 @@ function validateSubmission(payload) {
   if (mh === null) return LRF_fail('vague', 'managementHours');
   if (sh === 0 && mh === 0) return LRF_fail('vague', 'specialistHours');
 
-  // 6. Optional uploads (0 to 4 files).
+  // 6-8. Who signs the Service Agreement, how, and their contact details.
+  var sg = LRF_validateSigner(payload);
+  if (sg) return sg;
+
+  // 9. Optional uploads (0 to 4 files).
   var list = files.referral;
   if (list !== undefined && list !== null) {
     if (!Array.isArray(list)) return { ok: false, popup: 'files', field: 'files', message: 'Invalid files.' };
@@ -336,21 +397,8 @@ function LRF_validEmail(text) {
 function validateRenewal(payload) {
   payload = payload || {};
   var files = payload.files || {};
-  var n;
 
-  // 1. Behaviour support funding.
-  n = parseMoney(payload.behaviourFunding);
-  if (n === null) return LRF_fail('vague', 'behaviourFunding');
-  if (n === 0) return LRF_fail('zero', 'behaviourFunding');
-
-  // 2. Hours.
-  var sh = LRF_isBlank(payload.specialistHours) ? null : LRF_parseHours(payload.specialistHours);
-  if (sh === null) return LRF_fail('vague', 'specialistHours');
-  var mh = LRF_isBlank(payload.managementHours) ? null : LRF_parseHours(payload.managementHours);
-  if (mh === null) return LRF_fail('vague', 'managementHours');
-  if (sh === 0 && mh === 0) return LRF_fail('vague', 'specialistHours');
-
-  // 3. Funding periods.
+  // 1. Funding periods.
   var rows = Array.isArray(payload.fundingPeriods) ? payload.fundingPeriods : [];
   if (rows.length > LRF_RENEWAL_LIMITS.maxPeriodRows) return LRF_fail('vague', 'fundingPeriods', LRF_RENEWAL_LIMITS.maxPeriodRows);
   var complete = 0;
@@ -366,7 +414,14 @@ function validateRenewal(payload) {
   }
   if (complete === 0) return LRF_fail('vague', 'fundingPeriods', 0);
 
-  // 4. Fund management.
+  // 2. Hours.
+  var sh = LRF_isBlank(payload.specialistHours) ? null : LRF_parseHours(payload.specialistHours);
+  if (sh === null) return LRF_fail('vague', 'specialistHours');
+  var mh = LRF_isBlank(payload.managementHours) ? null : LRF_parseHours(payload.managementHours);
+  if (mh === null) return LRF_fail('vague', 'managementHours');
+  if (sh === 0 && mh === 0) return LRF_fail('vague', 'specialistHours');
+
+  // 3. Fund management.
   var fm = payload.fundManagement;
   if (fm !== 'NDIA-managed' && fm !== 'Plan-managed' && fm !== 'Self-managed') return LRF_fail('vague', 'fundManagement');
   if (fm === 'Plan-managed') {
@@ -374,11 +429,9 @@ function validateRenewal(payload) {
     if (!LRF_validEmail(payload.planManagerEmail)) return LRF_fail('email', 'planManagerEmail');
   }
 
-  // 5. Plan nominee and signer.
-  if (payload.noNominee !== true && LRF_isVague(payload.nomineeName)) return LRF_fail('vague', 'nomineeName');
-  if (LRF_isVague(payload.signerName)) return LRF_fail('vague', 'signerName');
-  if (LRF_isVague(payload.signerEmail)) return LRF_fail('vague', 'signerEmail');
-  if (!LRF_validEmail(payload.signerEmail)) return LRF_fail('email', 'signerEmail');
+  // 4-6. Who signs, how, and contact details.
+  var sg = LRF_validateSigner(payload);
+  if (sg) return sg;
 
   // Files (compulsory, 1 to 2).
   var list = files.renewal;
@@ -440,6 +493,9 @@ if (typeof module !== 'undefined' && module.exports) {
     LRF_checkTotalSize: LRF_checkTotalSize,
     LRF_RENEWAL_LIMITS: LRF_RENEWAL_LIMITS,
     LRF_validEmail: LRF_validEmail,
+    LRF_validateSigner: LRF_validateSigner,
+    LRF_SIGNER_TYPES: LRF_SIGNER_TYPES,
+    LRF_SIGN_METHODS: LRF_SIGN_METHODS,
     validateRenewal: validateRenewal,
     validateAutoExt: validateAutoExt,
     validateSubmission: validateSubmission,
@@ -770,16 +826,23 @@ var LRF_DRAFTS = (function () {
   function collect() {
     var radio = document.querySelector('input[name=fundingUsed]:checked');
     var used = radio ? radio.value : '';
+    var signerType = document.querySelector('input[name=signerType]:checked');
     var out = {
       token: TOKEN,
       ndisNumber: $('ndisNumber').value,
       planStart: $('planStart').value,
       planEnd: $('planEnd').value,
       overallFunding: $('overallFunding').value,
+      paymentPeriods: $('paymentPeriods').value.trim(),
       fundingUsed: used,
       spentAmount: used === 'Yes' ? $('spentAmount').value : '',
       specialistHours: $('specialistHours').value,
       managementHours: $('managementHours').value,
+      signerType: signerType ? signerType.value : '',
+      signMethods: Array.prototype.map.call(document.querySelectorAll('input[name=signMethods]:checked'), function (c) { return c.value; }),
+      signerName: $('signerName').value,
+      signerEmail: $('signerEmail').value,
+      signerPhone: $('signerPhone').value,
       files: {}
     };
     KEYS.forEach(function (k) {
@@ -795,6 +858,8 @@ var LRF_DRAFTS = (function () {
   }
   function targetFor(result) {
     if (result.field === 'fundingUsed') return $('fundingUsed-yes');
+    if (result.field === 'signerType') return $('st-nominee');
+    if (result.field === 'signMethods') return $('sm-participant');
     if (result.field === 'files') return $('file-referral');
     return $(result.field);
   }
@@ -931,7 +996,15 @@ var LRF_DRAFTS = (function () {
     var s = fs ? fs.getAttribute('data-section') : null;
     return safeKey(s) || 'none';
   }
+  function isChoice(n) { return !!n && n.tagName === 'INPUT' && (n.type === 'radio' || n.type === 'checkbox'); }
   function keyEl(node) {
+    if (node && node.closest) {
+      var lab = node.closest('label'), ctl = isChoice(node) ? node : (lab && lab.control);
+      if (isChoice(ctl) || (lab && isChoice(lab.querySelector('input')))) {
+        var fs = node.closest('fieldset[id]') || (ctl && ctl.closest('fieldset[id]'));
+        return fs && safeKey(fs.id) ? fs : null;
+      }
+    }
     var e = node && node.closest ? node.closest('[id]') : null;
     return e && safeKey(e.id) ? e : null;
   }
