@@ -90,9 +90,11 @@
 
     <form id="form" novalidate>
       <fieldset class="section" id="q1" data-section="q1">
-        <legend>1. <span class="req">*</span> How much funding is allocated for the support category of behaviour support?</legend>
-        <label for="behaviourFunding">Amount ($) <span class="req">*</span></label>
-        <input type="text" id="behaviourFunding" name="behaviourFunding" inputmode="decimal" autocomplete="off" aria-required="true">
+        <legend>1. <span class="req">*</span> Please advise the funding period dates and amounts</legend>
+        <p class="hint">Enter the start date, end date and amount for each funding period.</p>
+        <p class="hint" id="periods-cents">Please enter the full amount, including cents. Do not round up.</p>
+        <div id="rows"></div>
+        <button type="button" id="addRow">Add another funding period</button>
       </fieldset>
 
       <fieldset class="section" id="q2" data-section="q2">
@@ -110,14 +112,7 @@
       </fieldset>
 
       <fieldset class="section" id="q3" data-section="q3">
-        <legend>3. <span class="req">*</span> Please advise the funding period dates and amounts</legend>
-        <p class="hint">Enter the start date, end date and amount for each funding period.</p>
-        <div id="rows"></div>
-        <button type="button" id="addRow">Add another funding period</button>
-      </fieldset>
-
-      <fieldset class="section" id="q4" data-section="q4">
-        <legend>4. <span class="req">*</span> How are the funds managed?</legend>
+        <legend>3. <span class="req">*</span> How are the funds managed?</legend>
         <label class="choice" for="fm-ndia"><input type="radio" name="fundManagement" id="fm-ndia" value="NDIA-managed"> NDIA-managed</label>
         <label class="choice" for="fm-plan"><input type="radio" name="fundManagement" id="fm-plan" value="Plan-managed"> Plan-managed</label>
         <label class="choice" for="fm-self"><input type="radio" name="fundManagement" id="fm-self" value="Self-managed"> Self-managed</label>
@@ -127,19 +122,32 @@
         </div>
       </fieldset>
 
+      <fieldset class="section" id="q4" data-section="q4">
+        <legend>4. <span class="req">*</span> Who signs the Service Agreement?</legend>
+        <label class="choice" for="st-nominee"><input type="radio" name="signerType" id="st-nominee" value="Plan Nominee"> Plan Nominee</label>
+        <label class="choice" for="st-participant"><input type="radio" name="signerType" id="st-participant" value="Participant"> Participant</label>
+        <label class="choice" for="st-guardian"><input type="radio" name="signerType" id="st-guardian" value="Guardian"> Guardian</label>
+      </fieldset>
+
       <fieldset class="section" id="q5" data-section="q5">
-        <legend>5. <span class="req">*</span> Please advise who the Plan Nominee/who signs the documentation.</legend>
-        <label for="nomineeName">Plan Nominee's name <span class="req">*</span></label>
-        <input type="text" id="nomineeName" name="nomineeName" autocomplete="off" aria-required="true">
-        <label class="choice" for="noNominee"><input type="checkbox" id="noNominee" name="noNominee"> There is no Plan Nominee</label>
-        <label for="signerName">Name of the person who signs the documentation <span class="req">*</span></label>
-        <input type="text" id="signerName" name="signerName" autocomplete="off" aria-required="true">
-        <label for="signerEmail">Their email address <span class="req">*</span></label>
-        <input type="email" id="signerEmail" name="signerEmail" inputmode="email" autocomplete="off" aria-required="true">
+        <legend>5. <span class="req">*</span> How do we get the Service Agreement signed?</legend>
+        <label class="choice" for="sm-participant"><input type="checkbox" name="signMethods" id="sm-participant" value="Email to Participant"> Email to Participant</label>
+        <label class="choice" for="sm-nominee"><input type="checkbox" name="signMethods" id="sm-nominee" value="Email to the Plan Nominee"> Email to the Plan Nominee</label>
+        <label class="choice" for="sm-deed"><input type="checkbox" name="signMethods" id="sm-deed" value="Email a DEED to the Guardian"> Email a DEED to the Guardian</label>
       </fieldset>
 
       <fieldset class="section" id="q6" data-section="q6">
-        <legend>6. <span class="req">*</span> Please upload a screenshot from the NDIA portal or a copy of the new NDIS plan</legend>
+        <legend>6. <span class="req">*</span> Enter the contact details for the person that signs the Service Agreement.</legend>
+        <label for="signerName">Name <span class="req">*</span></label>
+        <input type="text" id="signerName" name="signerName" autocomplete="off" aria-required="true">
+        <label for="signerEmail">Email address <span class="req">*</span></label>
+        <input type="email" id="signerEmail" name="signerEmail" inputmode="email" autocomplete="off" aria-required="true">
+        <label for="signerPhone">Phone number (optional)</label>
+        <input type="tel" id="signerPhone" name="signerPhone" inputmode="tel" autocomplete="off">
+      </fieldset>
+
+      <fieldset class="section" id="q7" data-section="q7">
+        <legend>7. <span class="req">*</span> Please upload a screenshot from the NDIA portal or a copy of the new NDIS plan</legend>
         <p class="hint" id="file-hint">At least 1 file, up to 2 files. PNG, JPEG, WebP, HEIC or PDF, 8 MB each.</p>
         <div class="upload" style="border-top:0;margin-top:0;padding-top:0"></div>
       </fieldset>
@@ -178,12 +186,14 @@ var LRF_MESSAGES = {
   email: 'Please enter a valid email address.',
   filesRequired: 'Please upload at least one screenshot from the NDIA portal or a copy of the new NDIS plan.',
   filesRenewal: 'Please upload no more than 2 files.',
+  filesReferral: 'Please upload no more than 4 files.',
   filesTotal: 'Your uploaded files are too large to send together. Please remove some files or upload smaller screenshots. The limit is 25 MB in total.'
 };
 
 var LRF_FILE_LIMITS = {
   maxBytes: 8 * 1024 * 1024,
   maxPerSection: 3,
+  maxReferralFiles: 4,
   maxTotalBytes: 25 * 1024 * 1024,
   mimeTypes: ['image/png', 'image/jpeg', 'image/webp', 'image/heic', 'application/pdf'],
   maxPlanRows: 6
@@ -279,51 +289,83 @@ function LRF_validateMoneyField(value, field) {
   return null;
 }
 
+var LRF_SIGNER_TYPES = ['Plan Nominee', 'Participant', 'Guardian'];
+var LRF_SIGN_METHODS = ['Email to Participant', 'Email to the Plan Nominee', 'Email a DEED to the Guardian'];
+
+// Shared signer questions (Referral and Renewal). Returns a failure object or null.
+function LRF_validateSigner(payload) {
+  payload = payload || {};
+  if (LRF_SIGNER_TYPES.indexOf(payload.signerType) === -1) return LRF_fail('vague', 'signerType');
+  var m = payload.signMethods;
+  var any = false;
+  if (Array.isArray(m)) {
+    for (var i = 0; i < m.length; i++) {
+      if (LRF_SIGN_METHODS.indexOf(m[i]) !== -1) any = true;
+      else return LRF_fail('vague', 'signMethods');
+    }
+  }
+  if (!any) return LRF_fail('vague', 'signMethods');
+  if (LRF_isVague(payload.signerName)) return LRF_fail('vague', 'signerName');
+  if (LRF_isVague(payload.signerEmail)) return LRF_fail('vague', 'signerEmail');
+  if (!LRF_validEmail(payload.signerEmail)) return LRF_fail('email', 'signerEmail');
+  if (!LRF_isBlank(payload.signerPhone)) {
+    var digits = LRF_str(payload.signerPhone).replace(/[\s+()\-]/g, '');
+    if (!/^\d{8,15}$/.test(digits)) return LRF_fail('vague', 'signerPhone');
+  }
+  return null;
+}
+
 function validateSubmission(payload) {
   payload = payload || {};
   var files = payload.files || {};
+  var n;
 
   // 1. NDIS number: always typed.
   var ndisRaw = LRF_str(payload.ndisNumber);
   if (LRF_isVague(ndisRaw)) return LRF_fail('vague', 'ndisNumber');
   if (!/^\d{9}$/.test(ndisRaw.replace(/\s/g, ''))) return LRF_fail('ndis', 'ndisNumber');
 
-  // 2. Plan periods.
-  var rows = Array.isArray(payload.planPeriods) ? payload.planPeriods : [];
-  if (rows.length > LRF_FILE_LIMITS.maxPlanRows) return LRF_fail('vague', 'planPeriods', LRF_FILE_LIMITS.maxPlanRows);
-  var completeRows = 0;
-  for (var i = 0; i < rows.length; i++) {
-    var row = rows[i] || {};
-    if (LRF_isBlank(row.start) && LRF_isBlank(row.end) && LRF_isBlank(row.amount)) continue;
-    var s = LRF_parseDate(row.start), e = LRF_parseDate(row.end);
-    if (s === null || e === null || e <= s) return LRF_fail('dates', 'planPeriods', i);
-    var n = parseMoney(row.amount);
-    if (n === null) return LRF_fail('vague', 'planPeriods', i);
-    if (n === 0) return LRF_fail('zero', 'planPeriods', i);
-    completeRows++;
-  }
-  if (completeRows === 0 && !LRF_hasFile(files, 'planPeriods')) {
-    return LRF_fail('vague', 'planPeriods', 0);
+  // 2. Plan period dates (one start, one end).
+  if (LRF_isBlank(payload.planStart) && LRF_isBlank(payload.planEnd)) return LRF_fail('vague', 'planStart');
+  var ps = LRF_parseDate(payload.planStart), pe = LRF_parseDate(payload.planEnd);
+  if (ps === null) return LRF_fail('dates', 'planStart');
+  if (pe === null) return LRF_fail('dates', 'planEnd');
+  if (pe <= ps) return LRF_fail('dates', 'planEnd');
+
+  // 3. Overall approved PBS funding.
+  var f = LRF_validateMoneyField(payload.overallFunding, 'overallFunding');
+  if (f) return f;
+
+  // 4. Available funding: has any been used?
+  var used = payload.fundingUsed;
+  if (used !== 'Yes' && used !== 'No') return LRF_fail('vague', 'fundingUsed');
+  if (used === 'Yes') {
+    n = parseMoney(payload.spentAmount);
+    if (n === null || n === 0) return LRF_fail('vague', 'spentAmount');
   }
 
-  // 3. Overall funding.
-  if (!(LRF_isBlank(payload.overallFunding) && LRF_hasFile(files, 'overallFunding'))) {
-    var f = LRF_validateMoneyField(payload.overallFunding, 'overallFunding');
-    if (f) return f;
-  }
+  // 5. Stated funding hours.
+  var sh = LRF_isBlank(payload.specialistHours) ? null : LRF_parseHours(payload.specialistHours);
+  if (sh === null) return LRF_fail('vague', 'specialistHours');
+  var mh = LRF_isBlank(payload.managementHours) ? null : LRF_parseHours(payload.managementHours);
+  if (mh === null) return LRF_fail('vague', 'managementHours');
+  if (sh === 0 && mh === 0) return LRF_fail('vague', 'specialistHours');
 
-  // 4. Spent funding: nil / none / $0 are real answers.
-  if (!(LRF_isBlank(payload.spentFunding) && LRF_hasFile(files, 'spentFunding'))) {
-    var sp = LRF_str(payload.spentFunding).trim().toLowerCase().replace(/[.!\s]+$/, '');
-    if (sp !== 'nil' && sp !== 'none' && parseMoney(payload.spentFunding) === null) {
-      return LRF_fail('vague', 'spentFunding');
+  // 6-8. Who signs the Service Agreement, how, and their contact details.
+  var sg = LRF_validateSigner(payload);
+  if (sg) return sg;
+
+  // 9. Optional uploads (0 to 4 files).
+  var list = files.referral;
+  if (list !== undefined && list !== null) {
+    if (!Array.isArray(list)) return { ok: false, popup: 'files', field: 'files', message: 'Invalid files.' };
+    if (list.length > LRF_FILE_LIMITS.maxReferralFiles) {
+      return { ok: false, popup: 'files', field: 'files', message: LRF_MESSAGES.filesReferral };
     }
-  }
-
-  // 5. Stated hours.
-  if (!(LRF_isBlank(payload.statedHours) && LRF_hasFile(files, 'statedHours'))) {
-    var h = LRF_parseHours(payload.statedHours);
-    if (h === null || h <= 0) return LRF_fail('vague', 'statedHours');
+    for (var k = 0; k < list.length; k++) {
+      var problem = LRF_checkFile(list[k]);
+      if (problem) return { ok: false, popup: 'files', field: 'files', message: problem };
+    }
   }
 
   return { ok: true };
@@ -337,21 +379,8 @@ function LRF_validEmail(text) {
 function validateRenewal(payload) {
   payload = payload || {};
   var files = payload.files || {};
-  var n;
 
-  // 1. Behaviour support funding.
-  n = parseMoney(payload.behaviourFunding);
-  if (n === null) return LRF_fail('vague', 'behaviourFunding');
-  if (n === 0) return LRF_fail('zero', 'behaviourFunding');
-
-  // 2. Hours.
-  var sh = LRF_isBlank(payload.specialistHours) ? null : LRF_parseHours(payload.specialistHours);
-  if (sh === null) return LRF_fail('vague', 'specialistHours');
-  var mh = LRF_isBlank(payload.managementHours) ? null : LRF_parseHours(payload.managementHours);
-  if (mh === null) return LRF_fail('vague', 'managementHours');
-  if (sh === 0 && mh === 0) return LRF_fail('vague', 'specialistHours');
-
-  // 3. Funding periods.
+  // 1. Funding periods.
   var rows = Array.isArray(payload.fundingPeriods) ? payload.fundingPeriods : [];
   if (rows.length > LRF_RENEWAL_LIMITS.maxPeriodRows) return LRF_fail('vague', 'fundingPeriods', LRF_RENEWAL_LIMITS.maxPeriodRows);
   var complete = 0;
@@ -367,7 +396,14 @@ function validateRenewal(payload) {
   }
   if (complete === 0) return LRF_fail('vague', 'fundingPeriods', 0);
 
-  // 4. Fund management.
+  // 2. Hours.
+  var sh = LRF_isBlank(payload.specialistHours) ? null : LRF_parseHours(payload.specialistHours);
+  if (sh === null) return LRF_fail('vague', 'specialistHours');
+  var mh = LRF_isBlank(payload.managementHours) ? null : LRF_parseHours(payload.managementHours);
+  if (mh === null) return LRF_fail('vague', 'managementHours');
+  if (sh === 0 && mh === 0) return LRF_fail('vague', 'specialistHours');
+
+  // 3. Fund management.
   var fm = payload.fundManagement;
   if (fm !== 'NDIA-managed' && fm !== 'Plan-managed' && fm !== 'Self-managed') return LRF_fail('vague', 'fundManagement');
   if (fm === 'Plan-managed') {
@@ -375,11 +411,9 @@ function validateRenewal(payload) {
     if (!LRF_validEmail(payload.planManagerEmail)) return LRF_fail('email', 'planManagerEmail');
   }
 
-  // 5. Plan nominee and signer.
-  if (payload.noNominee !== true && LRF_isVague(payload.nomineeName)) return LRF_fail('vague', 'nomineeName');
-  if (LRF_isVague(payload.signerName)) return LRF_fail('vague', 'signerName');
-  if (LRF_isVague(payload.signerEmail)) return LRF_fail('vague', 'signerEmail');
-  if (!LRF_validEmail(payload.signerEmail)) return LRF_fail('email', 'signerEmail');
+  // 4-6. Who signs, how, and contact details.
+  var sg = LRF_validateSigner(payload);
+  if (sg) return sg;
 
   // Files (compulsory, 1 to 2).
   var list = files.renewal;
@@ -441,6 +475,9 @@ if (typeof module !== 'undefined' && module.exports) {
     LRF_checkTotalSize: LRF_checkTotalSize,
     LRF_RENEWAL_LIMITS: LRF_RENEWAL_LIMITS,
     LRF_validEmail: LRF_validEmail,
+    LRF_validateSigner: LRF_validateSigner,
+    LRF_SIGNER_TYPES: LRF_SIGNER_TYPES,
+    LRF_SIGN_METHODS: LRF_SIGN_METHODS,
     validateRenewal: validateRenewal,
     validateAutoExt: validateAutoExt,
     validateSubmission: validateSubmission,
@@ -599,7 +636,7 @@ var LRF_DRAFTS = (function () {
       var id = 'pp-' + s[0] + '-' + n;
       d.appendChild(el('label', { 'for': id }, s[1] + (n === 0 ? ' *' : '')));
       var inp = el('input', { type: s[2], id: id, 'data-f': s[0], autocomplete: 'off' });
-      if (s[0] === 'amount') inp.setAttribute('inputmode', 'decimal');
+      if (s[0] === 'amount') { inp.setAttribute('inputmode', 'decimal'); inp.setAttribute('aria-describedby', 'periods-cents'); }
       d.appendChild(inp);
       row.appendChild(d);
     });
@@ -828,20 +865,20 @@ var LRF_DRAFTS = (function () {
       periods.push({ start: o.start || '', end: o.end || '', amount: o.amount || '' });
     });
     var fm = document.querySelector('input[name=fundManagement]:checked');
-    var none = $('noNominee').checked;
+    var signerType = document.querySelector('input[name=signerType]:checked');
     return {
       token: TOKEN,
       formType: 'renewal',
-      behaviourFunding: val('behaviourFunding'),
+      fundingPeriods: periods,
       specialistHours: val('specialistHours'),
       managementHours: val('managementHours'),
-      fundingPeriods: periods,
       fundManagement: fm ? fm.value : '',
       planManagerEmail: fm && fm.value === 'Plan-managed' ? val('planManagerEmail') : '',
-      nomineeName: none ? '' : val('nomineeName'),
-      noNominee: none,
-      signerName: val('signerName'),
-      signerEmail: val('signerEmail'),
+      signerType: signerType ? signerType.value : '',
+      signMethods: Array.prototype.map.call(document.querySelectorAll('input[name=signMethods]:checked'), function (c) { return c.value; }),
+      signerName: $('signerName').value,
+      signerEmail: $('signerEmail').value,
+      signerPhone: $('signerPhone').value,
       files: { renewal: files[KEY].map(function (f) { return { name: f.name, mimeType: f.mimeType, base64: f.base64 }; }) }
     };
   }
@@ -851,11 +888,6 @@ var LRF_DRAFTS = (function () {
     $('pmBox').hidden = !(fm && fm.value === 'Plan-managed');
   }
   Array.prototype.forEach.call(document.querySelectorAll('input[name=fundManagement]'), function (r) { r.addEventListener('change', syncFM); });
-  $('noNominee').addEventListener('change', function () {
-    var n = $('noNominee').checked;
-    $('nomineeName').disabled = n;
-    if (n) { $('nomineeName').value = ''; $('nomineeName').classList.remove('invalid'); $('nomineeName').removeAttribute('aria-invalid'); }
-  });
   function clearInvalid() {
     Array.prototype.forEach.call(document.querySelectorAll('.invalid'), function (n) {
       n.classList.remove('invalid');
@@ -872,6 +904,8 @@ var LRF_DRAFTS = (function () {
       return a;
     }
     if (result.field === 'fundManagement') return $('fm-ndia');
+    if (result.field === 'signerType') return $('st-nominee');
+    if (result.field === 'signMethods') return $('sm-participant');
     if (result.field === 'files' || result.field === 'renewal') return $('file-' + KEY);
     return $(result.field);
   }
@@ -1008,7 +1042,15 @@ var LRF_DRAFTS = (function () {
     var s = fs ? fs.getAttribute('data-section') : null;
     return safeKey(s) || 'none';
   }
+  function isChoice(n) { return !!n && n.tagName === 'INPUT' && (n.type === 'radio' || n.type === 'checkbox'); }
   function keyEl(node) {
+    if (node && node.closest) {
+      var lab = node.closest('label'), ctl = isChoice(node) ? node : (lab && lab.control);
+      if (isChoice(ctl) || (lab && isChoice(lab.querySelector('input')))) {
+        var fs = node.closest('fieldset[id]') || (ctl && ctl.closest('fieldset[id]'));
+        return fs && safeKey(fs.id) ? fs : null;
+      }
+    }
     var e = node && node.closest ? node.closest('[id]') : null;
     return e && safeKey(e.id) ? e : null;
   }
