@@ -57,6 +57,7 @@
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .two > div { min-width: 0; }
   .sub { margin-top: 12px; }
+  .sublegend { font-weight: 600; margin: 14px 0 2px; }
   input:disabled { background: #EEF0F3; color: #6B7280; }
   .site-footer { max-width: 720px; margin: 0 auto; padding: 8px 16px 24px; color: #555; font-size: 14px; text-align: center; }
   @media (max-width: 560px) {
@@ -90,29 +91,78 @@
 
     <form id="form" novalidate>
       <fieldset class="section" id="q1" data-section="q1">
-        <legend>1. <span class="req">*</span> Please advise the funding period dates and amounts</legend>
+        <legend>1. <span class="req">*</span> Please advise the Plan Dates and Total Available Funding</legend>
+        <div class="two">
+          <div>
+            <label for="planStart">Plan start date <span class="req">*</span></label>
+            <input type="date" id="planStart" name="planStart" autocomplete="off" aria-required="true">
+          </div>
+          <div>
+            <label for="planEnd">Plan end date <span class="req">*</span></label>
+            <input type="date" id="planEnd" name="planEnd" autocomplete="off" aria-required="true">
+          </div>
+        </div>
+        <p class="sublegend" id="fundsBreakdown-label"><span class="req">*</span> Do you know the break down of funds per line item?</p>
+        <div role="radiogroup" aria-labelledby="fundsBreakdown-label" aria-required="true">
+          <label class="choice" for="fb-yes"><input type="radio" name="fundsBreakdown" id="fb-yes" value="Yes"> Yes</label>
+          <label class="choice" for="fb-no"><input type="radio" name="fundsBreakdown" id="fb-no" value="No"> No</label>
+        </div>
+        <div id="totalFundsBox" class="sub" hidden>
+          <label for="totalFunding">Total Available Funding ($) <span class="req">*</span></label>
+          <input type="text" id="totalFunding" name="totalFunding" inputmode="decimal" autocomplete="off" aria-required="true" aria-describedby="totalFunding-cents">
+          <p class="hint" id="totalFunding-cents">Please enter the full amount, including cents. Do not round up.</p>
+        </div>
+        <div id="fundsBox" class="sub" hidden>
+          <div class="two">
+            <div>
+              <label for="specialistFunding">Specialist Behaviour Support ($) <span class="req">*</span></label>
+              <input type="text" id="specialistFunding" name="specialistFunding" inputmode="decimal" autocomplete="off" aria-required="true" aria-describedby="specialistFunding-cents">
+              <p class="hint" id="specialistFunding-cents">Please enter the full amount, including cents. Do not round up.</p>
+            </div>
+            <div>
+              <label for="managementFunding">Behaviour Management ($) <span class="req">*</span></label>
+              <input type="text" id="managementFunding" name="managementFunding" inputmode="decimal" autocomplete="off" aria-required="true" aria-describedby="managementFunding-cents">
+              <p class="hint" id="managementFunding-cents">Please enter the full amount, including cents. Do not round up.</p>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="section" id="q2" data-section="q2">
+        <legend>2. <span class="req">*</span> Please advise the funding period dates and amounts</legend>
         <p class="hint">Enter the start date, end date and amount for each funding period.</p>
         <p class="hint" id="periods-cents">Please enter the full amount, including cents. Do not round up.</p>
         <div id="rows"></div>
         <button type="button" id="addRow">Add another funding period</button>
       </fieldset>
 
-      <fieldset class="section" id="q2" data-section="q2">
-        <legend>2. <span class="req">*</span> How many hours are allocated for specialist behaviour and behaviour management?</legend>
-        <div class="two">
-          <div>
-            <label for="specialistHours">Specialist behaviour intervention support (hours) <span class="req">*</span></label>
-            <input type="text" id="specialistHours" name="specialistHours" inputmode="decimal" autocomplete="off" aria-required="true">
-          </div>
-          <div>
-            <label for="managementHours">Behaviour support plan / behaviour management (hours) <span class="req">*</span></label>
-            <input type="text" id="managementHours" name="managementHours" inputmode="decimal" autocomplete="off" aria-required="true">
+      <fieldset class="section" id="q3" data-section="q3">
+        <legend>3. <span class="req">*</span> What are the stated hours</legend>
+        <p class="sublegend" id="hoursBreakdown-label"><span class="req">*</span> Do you know the break down of hours per line item?</p>
+        <div role="radiogroup" aria-labelledby="hoursBreakdown-label" aria-required="true">
+          <label class="choice" for="hb-yes"><input type="radio" name="hoursBreakdown" id="hb-yes" value="Yes"> Yes</label>
+          <label class="choice" for="hb-no"><input type="radio" name="hoursBreakdown" id="hb-no" value="No"> No</label>
+        </div>
+        <div id="totalBox" class="sub" hidden>
+          <label for="totalHours">Total stated hours <span class="req">*</span></label>
+          <input type="text" id="totalHours" name="totalHours" inputmode="decimal" autocomplete="off" aria-required="true">
+        </div>
+        <div id="hoursBox" class="sub" hidden>
+          <div class="two">
+            <div>
+              <label for="specialistHours">Specialist behaviour intervention support (hours) <span class="req">*</span></label>
+              <input type="text" id="specialistHours" name="specialistHours" inputmode="decimal" autocomplete="off" aria-required="true">
+            </div>
+            <div>
+              <label for="managementHours">Behaviour support plan / behaviour management (hours) <span class="req">*</span></label>
+              <input type="text" id="managementHours" name="managementHours" inputmode="decimal" autocomplete="off" aria-required="true">
+            </div>
           </div>
         </div>
       </fieldset>
 
-      <fieldset class="section" id="q3" data-section="q3">
-        <legend>3. <span class="req">*</span> How are the funds managed?</legend>
+      <fieldset class="section" id="q4" data-section="q4">
+        <legend>4. <span class="req">*</span> How are the funds managed?</legend>
         <label class="choice" for="fm-ndia"><input type="radio" name="fundManagement" id="fm-ndia" value="NDIA-managed"> NDIA-managed</label>
         <label class="choice" for="fm-plan"><input type="radio" name="fundManagement" id="fm-plan" value="Plan-managed"> Plan-managed</label>
         <label class="choice" for="fm-self"><input type="radio" name="fundManagement" id="fm-self" value="Self-managed"> Self-managed</label>
@@ -122,22 +172,22 @@
         </div>
       </fieldset>
 
-      <fieldset class="section" id="q4" data-section="q4">
-        <legend>4. <span class="req">*</span> Who signs the Service Agreement?</legend>
-        <label class="choice" for="st-nominee"><input type="radio" name="signerType" id="st-nominee" value="Plan Nominee"> Plan Nominee</label>
+      <fieldset class="section" id="q5" data-section="q5">
+        <legend>5. <span class="req">*</span> Who signs the Service Agreement?</legend>
         <label class="choice" for="st-participant"><input type="radio" name="signerType" id="st-participant" value="Participant"> Participant</label>
+        <label class="choice" for="st-nominee"><input type="radio" name="signerType" id="st-nominee" value="Plan Nominee"> Plan Nominee</label>
         <label class="choice" for="st-guardian"><input type="radio" name="signerType" id="st-guardian" value="Guardian"> Guardian</label>
       </fieldset>
 
-      <fieldset class="section" id="q5" data-section="q5">
-        <legend>5. <span class="req">*</span> How do we get the Service Agreement signed?</legend>
+      <fieldset class="section" id="q6" data-section="q6">
+        <legend>6. <span class="req">*</span> How do we get the Service Agreement signed?</legend>
         <label class="choice" for="sm-participant"><input type="checkbox" name="signMethods" id="sm-participant" value="Email to Participant"> Email to Participant</label>
         <label class="choice" for="sm-nominee"><input type="checkbox" name="signMethods" id="sm-nominee" value="Email to the Plan Nominee"> Email to the Plan Nominee</label>
         <label class="choice" for="sm-deed"><input type="checkbox" name="signMethods" id="sm-deed" value="Email a DEED to the Guardian"> Email a DEED to the Guardian</label>
       </fieldset>
 
-      <fieldset class="section" id="q6" data-section="q6">
-        <legend>6. <span class="req">*</span> Enter the contact details for the person that signs the Service Agreement.</legend>
+      <fieldset class="section" id="q7" data-section="q7">
+        <legend>7. <span class="req">*</span> Enter the contact details for the person that signs the Service Agreement.</legend>
         <label for="signerName">Name <span class="req">*</span></label>
         <input type="text" id="signerName" name="signerName" autocomplete="off" aria-required="true">
         <label for="signerEmail">Email address <span class="req">*</span></label>
@@ -146,8 +196,8 @@
         <input type="tel" id="signerPhone" name="signerPhone" inputmode="tel" autocomplete="off">
       </fieldset>
 
-      <fieldset class="section" id="q7" data-section="q7">
-        <legend>7. <span class="req">*</span> Please upload a screenshot from the NDIA portal or a copy of the new NDIS plan</legend>
+      <fieldset class="section" id="q8" data-section="q8">
+        <legend>8. <span class="req">*</span> Please upload a screenshot from the NDIA portal or a copy of the new NDIS plan</legend>
         <p class="hint" id="file-hint">At least 1 file, up to 2 files. PNG, JPEG, WebP, HEIC or PDF, 8 MB each.</p>
         <div class="upload" style="border-top:0;margin-top:0;padding-top:0"></div>
       </fieldset>
@@ -380,7 +430,24 @@ function validateRenewal(payload) {
   payload = payload || {};
   var files = payload.files || {};
 
-  // 1. Funding periods.
+  // 1. Plan dates, then the funds breakdown question: Yes asks for the two line items, No for the total.
+  if (LRF_isBlank(payload.planStart) && LRF_isBlank(payload.planEnd)) return LRF_fail('vague', 'planStart');
+  var ps = LRF_parseDate(payload.planStart), pe = LRF_parseDate(payload.planEnd);
+  if (ps === null) return LRF_fail('dates', 'planStart');
+  if (pe === null) return LRF_fail('dates', 'planEnd');
+  if (pe <= ps) return LRF_fail('dates', 'planEnd');
+  if (payload.fundsBreakdown !== 'Yes' && payload.fundsBreakdown !== 'No') return LRF_fail('vague', 'fundsBreakdown');
+  if (payload.fundsBreakdown === 'Yes') {
+    var sf = LRF_validateMoneyField(payload.specialistFunding, 'specialistFunding');
+    if (sf) return sf;
+    var mf = LRF_validateMoneyField(payload.managementFunding, 'managementFunding');
+    if (mf) return mf;
+  } else {
+    var tf = LRF_validateMoneyField(payload.totalFunding, 'totalFunding');
+    if (tf) return tf;
+  }
+
+  // 2. Funding periods.
   var rows = Array.isArray(payload.fundingPeriods) ? payload.fundingPeriods : [];
   if (rows.length > LRF_RENEWAL_LIMITS.maxPeriodRows) return LRF_fail('vague', 'fundingPeriods', LRF_RENEWAL_LIMITS.maxPeriodRows);
   var complete = 0;
@@ -396,14 +463,20 @@ function validateRenewal(payload) {
   }
   if (complete === 0) return LRF_fail('vague', 'fundingPeriods', 0);
 
-  // 2. Hours.
-  var sh = LRF_isBlank(payload.specialistHours) ? null : LRF_parseHours(payload.specialistHours);
-  if (sh === null) return LRF_fail('vague', 'specialistHours');
-  var mh = LRF_isBlank(payload.managementHours) ? null : LRF_parseHours(payload.managementHours);
-  if (mh === null) return LRF_fail('vague', 'managementHours');
-  if (sh === 0 && mh === 0) return LRF_fail('vague', 'specialistHours');
+  // 3. Stated hours: the breakdown question comes first. Yes asks for the two line items, No for the total.
+  if (payload.hoursBreakdown !== 'Yes' && payload.hoursBreakdown !== 'No') return LRF_fail('vague', 'hoursBreakdown');
+  if (payload.hoursBreakdown === 'Yes') {
+    var sh = LRF_isBlank(payload.specialistHours) ? null : LRF_parseHours(payload.specialistHours);
+    if (sh === null) return LRF_fail('vague', 'specialistHours');
+    var mh = LRF_isBlank(payload.managementHours) ? null : LRF_parseHours(payload.managementHours);
+    if (mh === null) return LRF_fail('vague', 'managementHours');
+    if (sh === 0 && mh === 0) return LRF_fail('vague', 'specialistHours');
+  } else {
+    var th = LRF_isBlank(payload.totalHours) ? null : LRF_parseHours(payload.totalHours);
+    if (th === null || th === 0) return LRF_fail('vague', 'totalHours');
+  }
 
-  // 3. Fund management.
+  // 4. Fund management.
   var fm = payload.fundManagement;
   if (fm !== 'NDIA-managed' && fm !== 'Plan-managed' && fm !== 'Self-managed') return LRF_fail('vague', 'fundManagement');
   if (fm === 'Plan-managed') {
@@ -411,11 +484,11 @@ function validateRenewal(payload) {
     if (!LRF_validEmail(payload.planManagerEmail)) return LRF_fail('email', 'planManagerEmail');
   }
 
-  // 4-6. Who signs, how, and contact details.
+  // 5-7. Who signs, how, and contact details.
   var sg = LRF_validateSigner(payload);
   if (sg) return sg;
 
-  // Files (compulsory, 1 to 2).
+  // 8. Files (compulsory, 1 to 2).
   var list = files.renewal;
   if (!Array.isArray(list) || list.length === 0) return LRF_fail('filesRequired', 'files');
   {
@@ -866,12 +939,23 @@ var LRF_DRAFTS = (function () {
     });
     var fm = document.querySelector('input[name=fundManagement]:checked');
     var signerType = document.querySelector('input[name=signerType]:checked');
+    var fb = document.querySelector('input[name=fundsBreakdown]:checked');
+    var hb = document.querySelector('input[name=hoursBreakdown]:checked');
+    var fbYes = !!fb && fb.value === 'Yes', fbNo = !!fb && fb.value === 'No', hbYes = !!hb && hb.value === 'Yes', hbNo = !!hb && hb.value === 'No';
     return {
       token: TOKEN,
       formType: 'renewal',
+      planStart: val('planStart'),
+      planEnd: val('planEnd'),
+      totalFunding: fbNo ? val('totalFunding') : '',
+      fundsBreakdown: fb ? fb.value : '',
+      specialistFunding: fbYes ? val('specialistFunding') : '',
+      managementFunding: fbYes ? val('managementFunding') : '',
       fundingPeriods: periods,
-      specialistHours: val('specialistHours'),
-      managementHours: val('managementHours'),
+      totalHours: hbNo ? val('totalHours') : '',
+      hoursBreakdown: hb ? hb.value : '',
+      specialistHours: hbYes ? val('specialistHours') : '',
+      managementHours: hbYes ? val('managementHours') : '',
       fundManagement: fm ? fm.value : '',
       planManagerEmail: fm && fm.value === 'Plan-managed' ? val('planManagerEmail') : '',
       signerType: signerType ? signerType.value : '',
@@ -888,6 +972,29 @@ var LRF_DRAFTS = (function () {
     $('pmBox').hidden = !(fm && fm.value === 'Plan-managed');
   }
   Array.prototype.forEach.call(document.querySelectorAll('input[name=fundManagement]'), function (r) { r.addEventListener('change', syncFM); });
+  /* breakdown questions: show the two boxes only on Yes (cleared and not validated on No) */
+  function syncBreakdown(name, boxId, ids) {
+    var r = document.querySelector('input[name=' + name + ']:checked');
+    var yes = !!r && r.value === 'Yes';
+    $(boxId).hidden = !yes;
+    if (!yes) ids.forEach(function (i) { $(i).value = ''; });
+  }
+  function syncFunds() {
+    syncBreakdown('fundsBreakdown', 'fundsBox', ['specialistFunding', 'managementFunding']);
+    var r = document.querySelector('input[name=fundsBreakdown]:checked');
+    var no = !!r && r.value === 'No';
+    $('totalFundsBox').hidden = !no;
+    if (!no) $('totalFunding').value = '';
+  }
+  function syncHours() {
+    syncBreakdown('hoursBreakdown', 'hoursBox', ['specialistHours', 'managementHours']);
+    var r = document.querySelector('input[name=hoursBreakdown]:checked');
+    var no = !!r && r.value === 'No';
+    $('totalBox').hidden = !no;
+    if (!no) $('totalHours').value = '';
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('input[name=fundsBreakdown]'), function (r) { r.addEventListener('change', syncFunds); });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name=hoursBreakdown]'), function (r) { r.addEventListener('change', syncHours); });
   function clearInvalid() {
     Array.prototype.forEach.call(document.querySelectorAll('.invalid'), function (n) {
       n.classList.remove('invalid');
@@ -903,8 +1010,10 @@ var LRF_DRAFTS = (function () {
       if (!e.value) return e;
       return a;
     }
+    if (result.field === 'fundsBreakdown') return $('fb-yes');
+    if (result.field === 'hoursBreakdown') return $('hb-yes');
     if (result.field === 'fundManagement') return $('fm-ndia');
-    if (result.field === 'signerType') return $('st-nominee');
+    if (result.field === 'signerType') return $('st-participant');
     if (result.field === 'signMethods') return $('sm-participant');
     if (result.field === 'files' || result.field === 'renewal') return $('file-' + KEY);
     return $(result.field);
